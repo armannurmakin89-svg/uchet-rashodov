@@ -246,11 +246,18 @@
 
   function showRest(cell, row, limit, spent) {
     cell.classList.remove("is-over");
+    row.classList.remove("is-over");
     if (limit == null) {
       cell.textContent = "—";
       return;
     }
     var rest = limit - spent;
+    if (rest < 0) {
+      cell.textContent = "Перерасход " + formatMoney(-rest);
+      cell.classList.add("is-over");
+      row.classList.add("is-over");
+      return;
+    }
     cell.textContent = formatMoney(rest);
   }
 

@@ -310,6 +310,16 @@ input[aria-invalid="true"] {
   display: none;
 }
 
+.budget-table tr.is-over th,
+.budget-table tr.is-over td {
+  background: var(--danger-bg);
+}
+
+.budget-rest.is-over {
+  color: var(--danger);
+  font-weight: 700;
+}
+
 @media (max-width: 640px) {
   .month-field {
     width: 100%;
