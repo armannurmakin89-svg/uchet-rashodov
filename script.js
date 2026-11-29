@@ -172,6 +172,117 @@
     totalsEmpty.hidden = rows.length > 0;
   }
 
+  /* ---------- Бюджет на месяц (specs/004) ---------- */
+
+  var BUDGET_KEY = "uchet-budget-v1";
+  var budgetBody = document.getElementById("budget-body");
+  var budget = loadBudget();
+  var budgetRows = {};
+
+  function loadBudget() {
+    var empty = { limits: {}, total: null };
+    try {
+      var raw = localStorage.getItem(BUDGET_KEY);
+      var data = raw ? JSON.parse(raw) : null;
+      if (!data || typeof data !== "object") {
+        return empty;
+      }
+      var limits = {};
+      CATEGORIES.forEach(function (name) {
+        var value = data.limits ? parseAmount(String(data.limits[name])) : null;
+        if (value !== null) {
+          limits[name] = value;
+        }
+      });
+      var total = data.total == null ? null : parseAmount(String(data.total));
+      return { limits: limits, total: total };
+    } catch (error) {
+      return empty;
+    }
+  }
+
+  function saveBudget() {
+    try {
+      localStorage.setItem(BUDGET_KEY, JSON.stringify(budget));
+    } catch (error) {
+      /* Хранилище недоступно — лимиты действуют до закрытия страницы. */
+    }
+  }
+
+  function formatLimitValue(value) {
+    return value == null ? "" : String(value).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  }
+
+  /* Пусто → {ok: true, value: null}; верное число → {ok: true, value}; иначе → {ok: false}. */
+  function readLimit(input) {
+    var text = input.value.trim();
+    if (text === "") {
+      return { ok: true, value: null };
+    }
+    var value = parseAmount(text);
+    return value === null ? { ok: false } : { ok: true, value: value };
+  }
+
+  function setLimitError(input, errorEl, hasError) {
+    input.setAttribute("aria-invalid", hasError ? "true" : "false");
+    errorEl.textContent = hasError ? "Целое число больше нуля или пусто" : "";
+  }
+
+  function buildBudgetRows() {
+    budgetBody.innerHTML = "";
+    CATEGORIES.forEach(function (name, index) {
+      var tr = document.createElement("tr");
+      var errorId = "limit-error-" + index;
+
+      var th = document.createElement("th");
+      th.scope = "row";
+      th.textContent = name;
+
+      var limitCell = document.createElement("td");
+      limitCell.setAttribute("data-label", "Лимит, ₸");
+      var input = document.createElement("input");
+      input.type = "text";
+      input.className = "limit-input";
+      input.inputMode = "numeric";
+      input.autocomplete = "off";
+      input.placeholder = "Без лимита";
+      input.setAttribute("aria-label", "Лимит на месяц: " + name);
+      input.setAttribute("aria-describedby", errorId);
+      input.value = formatLimitValue(budget.limits[name]);
+      var error = document.createElement("span");
+      error.className = "field-error";
+      error.id = errorId;
+      error.setAttribute("role", "alert");
+      limitCell.appendChild(input);
+      limitCell.appendChild(error);
+
+      tr.appendChild(th);
+      tr.appendChild(limitCell);
+      budgetBody.appendChild(tr);
+
+      input.addEventListener("input", function () {
+        var result = readLimit(input);
+        setLimitError(input, error, !result.ok);
+        if (!result.ok) {
+          return;
+        }
+        if (result.value === null) {
+          delete budget.limits[name];
+        } else {
+          budget.limits[name] = result.value;
+        }
+        saveBudget();
+      });
+
+      budgetRows[name] = {
+        row: tr,
+        input: input
+      };
+    });
+  }
+
+  buildBudgetRows();
+
   function render() {
     renderList();
     renderTotals();

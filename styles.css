@@ -244,3 +244,128 @@ input[aria-invalid="true"] {
     width: 100%;
   }
 }
+
+/* ---------- Бюджет на месяц ---------- */
+
+.budget-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.month-field {
+  width: 12rem;
+}
+
+.budget-table {
+  width: 100%;
+  margin-top: 12px;
+  border-collapse: collapse;
+}
+
+.budget-table th,
+.budget-table td {
+  padding: 8px 8px 8px 0;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.budget-table thead th {
+  color: var(--muted);
+  font-size: 0.9rem;
+  border-top: 0;
+}
+
+.budget-table tbody th,
+.budget-table tfoot th {
+  padding-top: 18px;
+  font-weight: 600;
+}
+
+.budget-table .money {
+  padding-top: 18px;
+  text-align: right;
+}
+
+.budget-table thead th:nth-child(n + 3) {
+  text-align: right;
+}
+
+.limit-input {
+  max-width: 11rem;
+}
+
+.field-error {
+  display: block;
+  margin-top: 4px;
+  color: var(--danger);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.field-error:empty {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .month-field {
+    width: 100%;
+  }
+
+  .budget-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+
+  .budget-table,
+  .budget-table tbody,
+  .budget-table tfoot,
+  .budget-table tr,
+  .budget-table th,
+  .budget-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .budget-table tr {
+    padding: 10px 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .budget-table th,
+  .budget-table td,
+  .budget-table .money,
+  .budget-table tbody th {
+    padding: 4px 0;
+    border-top: 0;
+    text-align: left;
+  }
+
+  .budget-table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .budget-table .money {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .budget-table .money::before {
+    display: inline;
+  }
+
+  .limit-input {
+    max-width: none;
+  }
+}
