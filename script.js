@@ -385,6 +385,12 @@
       return; /* Второй щелчок двойного клика: расход уже добавлен, ошибку не показываем. */
     }
     if (amount === null) {
+      var digits = amountInput.value.replace(/[\s\u00a0]/g, "");
+      if (/^\d+$/.test(digits) && Number(digits) > MAX_AMOUNT) {
+        showError("Слишком большая сумма: не больше 100 000 000 ₸.");
+        amountInput.focus();
+        return;
+      }
       showError("Введите сумму целым числом больше нуля, например 4 500.");
       amountInput.focus();
       return;
