@@ -177,6 +177,11 @@
   var BUDGET_KEY = "uchet-budget-v1";
   var budgetBody = document.getElementById("budget-body");
   var budgetMonth = document.getElementById("budget-month");
+  var budgetTotalInput = document.getElementById("budget-total");
+  var budgetTotalError = document.getElementById("budget-total-error");
+  var budgetTotalSpent = document.getElementById("budget-total-spent");
+  var budgetTotalRest = document.getElementById("budget-total-rest");
+  var budgetTotalRow = document.getElementById("budget-total-row");
   var budget = loadBudget();
   var budgetRows = {};
 
@@ -335,6 +340,8 @@
       refs.spent.textContent = formatMoney(value);
       showRest(refs.rest, refs.row, budget.limits[name], value);
     });
+    budgetTotalSpent.textContent = formatMoney(spent.all);
+    showRest(budgetTotalRest, budgetTotalRow, budget.total, spent.all);
   }
 
   budgetMonth.value = currentMonthValue();
@@ -342,6 +349,18 @@
     if (!/^\d{4}-\d{2}$/.test(budgetMonth.value)) {
       budgetMonth.value = currentMonthValue();
     }
+    renderBudget();
+  });
+
+  budgetTotalInput.value = formatLimitValue(budget.total);
+  budgetTotalInput.addEventListener("input", function () {
+    var result = readLimit(budgetTotalInput);
+    setLimitError(budgetTotalInput, budgetTotalError, !result.ok);
+    if (!result.ok) {
+      return;
+    }
+    budget.total = result.value;
+    saveBudget();
     renderBudget();
   });
 

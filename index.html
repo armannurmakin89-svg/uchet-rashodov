@@ -88,6 +88,17 @@
           </tr>
         </thead>
         <tbody id="budget-body"></tbody>
+        <tfoot>
+          <tr id="budget-total-row">
+            <th scope="row">Общий бюджет</th>
+            <td data-label="Общий бюджет, ₸">
+              <input id="budget-total" class="limit-input" type="text" inputmode="numeric" autocomplete="off" placeholder="Без лимита" aria-describedby="budget-total-error">
+              <span id="budget-total-error" class="field-error" role="alert"></span>
+            </td>
+            <td class="money" data-label="Потрачено" id="budget-total-spent">0 ₸</td>
+            <td class="money budget-rest" data-label="Остаток" id="budget-total-rest">—</td>
+          </tr>
+        </tfoot>
       </table>
     </section>
 

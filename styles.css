@@ -310,6 +310,12 @@ input[aria-invalid="true"] {
   display: none;
 }
 
+.budget-table tfoot th,
+.budget-table tfoot td {
+  border-top: 2px solid var(--ink);
+  font-weight: 700;
+}
+
 .budget-table tr.is-over th,
 .budget-table tr.is-over td {
   background: var(--danger-bg);
@@ -377,5 +383,14 @@ input[aria-invalid="true"] {
 
   .limit-input {
     max-width: none;
+  }
+
+  .budget-table tfoot th,
+  .budget-table tfoot td {
+    border-top: 0;
+  }
+
+  .budget-table tfoot tr {
+    border-top: 2px solid var(--ink);
   }
 }
