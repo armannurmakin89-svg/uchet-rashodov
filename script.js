@@ -17,6 +17,7 @@
   var totalsEmpty = document.getElementById("totals-empty");
 
   var expenses = loadExpenses();
+  var lastAddedAt = 0;
 
   function todayValue() {
     var now = new Date();
@@ -380,6 +381,9 @@
   form.addEventListener("submit", function (event) {
     event.preventDefault();
     var amount = parseAmount(amountInput.value);
+    if (amount === null && amountInput.value.trim() === "" && Date.now() - lastAddedAt < 1000) {
+      return; /* Второй щелчок двойного клика: расход уже добавлен, ошибку не показываем. */
+    }
     if (amount === null) {
       showError("Введите сумму целым числом больше нуля, например 4 500.");
       amountInput.focus();
@@ -398,6 +402,7 @@
       createdAt: Date.now()
     });
     saveExpenses();
+    lastAddedAt = Date.now();
     render();
     showError("");
     amountInput.value = "";
