@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Учёт расходов</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="page">
+    <header class="intro">
+      <h1>Учёт расходов</h1>
+      <p>Записывайте траты и смотрите, на что уходят деньги. Данные хранятся только в этом браузере.</p>
+    </header>
+
+    <section class="card" aria-labelledby="add-title">
+      <h2 id="add-title">Новый расход</h2>
+      <form id="expense-form" class="fields" novalidate>
+        <label class="field" for="date">
+          Дата
+          <input id="date" name="date" type="date" required>
+        </label>
+        <label class="field" for="category">
+          Категория
+          <select id="category" name="category">
+            <option value="Еда">Еда</option>
+            <option value="Транспорт">Транспорт</option>
+            <option value="Дом">Дом</option>
+            <option value="Связь">Связь</option>
+            <option value="Развлечения">Развлечения</option>
+            <option value="Другое">Другое</option>
+          </select>
+        </label>
+        <label class="field" for="amount">
+          Сумма, ₸
+          <input id="amount" name="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="Например, 4 500">
+        </label>
+        <label class="field" for="note">
+          Комментарий
+          <input id="note" name="note" type="text" autocomplete="off" maxlength="80" placeholder="Необязательно">
+        </label>
+        <div class="form-actions">
+          <button type="submit" class="button">Добавить расход</button>
+          <p id="form-error" class="form-error" role="alert"></p>
+        </div>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="list-title">
+      <h2 id="list-title">Расходы</h2>
+      <p id="empty-note" class="empty-note">Расходов пока нет. Добавьте первый.</p>
+      <ul id="expense-list" class="expense-list"></ul>
+    </section>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
