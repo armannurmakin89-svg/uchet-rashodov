@@ -176,6 +176,7 @@
 
   var BUDGET_KEY = "uchet-budget-v1";
   var budgetBody = document.getElementById("budget-body");
+  var budgetMonth = document.getElementById("budget-month");
   var budget = loadBudget();
   var budgetRows = {};
 
@@ -228,6 +229,31 @@
     errorEl.textContent = hasError ? "Целое число больше нуля или пусто" : "";
   }
 
+  function currentMonthValue() {
+    return todayValue().slice(0, 7);
+  }
+
+  function spentInMonth(month) {
+    var sums = { all: 0 };
+    expenses.forEach(function (item) {
+      if (item.date.slice(0, 7) === month) {
+        sums[item.category] = (sums[item.category] || 0) + item.amount;
+        sums.all += item.amount;
+      }
+    });
+    return sums;
+  }
+
+  function showRest(cell, row, limit, spent) {
+    cell.classList.remove("is-over");
+    if (limit == null) {
+      cell.textContent = "—";
+      return;
+    }
+    var rest = limit - spent;
+    cell.textContent = formatMoney(rest);
+  }
+
   function buildBudgetRows() {
     budgetBody.innerHTML = "";
     CATEGORIES.forEach(function (name, index) {
@@ -258,6 +284,15 @@
 
       tr.appendChild(th);
       tr.appendChild(limitCell);
+
+      var spentCell = document.createElement("td");
+      spentCell.className = "money";
+      spentCell.setAttribute("data-label", "Потрачено");
+      var restCell = document.createElement("td");
+      restCell.className = "money budget-rest";
+      restCell.setAttribute("data-label", "Остаток");
+      tr.appendChild(spentCell);
+      tr.appendChild(restCell);
       budgetBody.appendChild(tr);
 
       input.addEventListener("input", function () {
@@ -272,20 +307,43 @@
           budget.limits[name] = result.value;
         }
         saveBudget();
+        renderBudget();
       });
 
       budgetRows[name] = {
         row: tr,
+        spent: spentCell,
+        rest: restCell,
         input: input
       };
     });
   }
+
+  function renderBudget() {
+    var month = /^\d{4}-\d{2}$/.test(budgetMonth.value) ? budgetMonth.value : currentMonthValue();
+    var spent = spentInMonth(month);
+    CATEGORIES.forEach(function (name) {
+      var refs = budgetRows[name];
+      var value = spent[name] || 0;
+      refs.spent.textContent = formatMoney(value);
+      showRest(refs.rest, refs.row, budget.limits[name], value);
+    });
+  }
+
+  budgetMonth.value = currentMonthValue();
+  budgetMonth.addEventListener("change", function () {
+    if (!/^\d{4}-\d{2}$/.test(budgetMonth.value)) {
+      budgetMonth.value = currentMonthValue();
+    }
+    renderBudget();
+  });
 
   buildBudgetRows();
 
   function render() {
     renderList();
     renderTotals();
+    renderBudget();
   }
 
   function showError(text) {

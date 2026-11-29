@@ -72,6 +72,10 @@
     <section class="card budget-card" aria-labelledby="budget-title">
       <div class="budget-head">
         <h2 id="budget-title">Бюджет на месяц</h2>
+        <label class="field month-field" for="budget-month">
+          Месяц
+          <input id="budget-month" name="budget-month" type="month">
+        </label>
       </div>
       <table class="budget-table" id="budget-table">
         <caption class="visually-hidden">Лимит, потрачено и остаток по каждой категории</caption>
@@ -79,6 +83,8 @@
           <tr>
             <th scope="col">Категория</th>
             <th scope="col">Лимит, ₸</th>
+            <th scope="col">Потрачено</th>
+            <th scope="col">Остаток</th>
           </tr>
         </thead>
         <tbody id="budget-body"></tbody>
