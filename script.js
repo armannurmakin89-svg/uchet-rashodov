@@ -11,6 +11,10 @@
   var formError = document.getElementById("form-error");
   var list = document.getElementById("expense-list");
   var emptyNote = document.getElementById("empty-note");
+  var totalsBody = document.getElementById("totals-body");
+  var totalsAll = document.getElementById("totals-all");
+  var totalsTable = document.getElementById("totals-table");
+  var totalsEmpty = document.getElementById("totals-empty");
 
   var expenses = loadExpenses();
 
@@ -125,8 +129,45 @@
     emptyNote.hidden = expenses.length > 0;
   }
 
+  function renderTotals() {
+    var sums = {};
+    var all = 0;
+    expenses.forEach(function (item) {
+      sums[item.category] = (sums[item.category] || 0) + item.amount;
+      all += item.amount;
+    });
+    var rows = CATEGORIES.filter(function (name) {
+      return sums[name] > 0;
+    }).sort(function (a, b) {
+      if (sums[b] !== sums[a]) {
+        return sums[b] - sums[a];
+      }
+      return CATEGORIES.indexOf(a) - CATEGORIES.indexOf(b);
+    });
+
+    totalsBody.innerHTML = "";
+    rows.forEach(function (name) {
+      var tr = document.createElement("tr");
+      var cat = document.createElement("td");
+      cat.textContent = name;
+      var share = document.createElement("td");
+      share.textContent = Math.round(sums[name] / all * 100) + "%";
+      var sum = document.createElement("td");
+      sum.className = "money";
+      sum.textContent = formatMoney(sums[name]);
+      tr.appendChild(cat);
+      tr.appendChild(share);
+      tr.appendChild(sum);
+      totalsBody.appendChild(tr);
+    });
+    totalsAll.textContent = formatMoney(all);
+    totalsTable.hidden = rows.length === 0;
+    totalsEmpty.hidden = rows.length > 0;
+  }
+
   function render() {
     renderList();
+    renderTotals();
   }
 
   function showError(text) {

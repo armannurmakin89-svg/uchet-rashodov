@@ -46,6 +46,29 @@
       </form>
     </section>
 
+    <section class="card" aria-labelledby="totals-title">
+      <h2 id="totals-title">Итоги по категориям</h2>
+      <p id="totals-empty" class="empty-note">Итоги появятся после первого расхода.</p>
+      <table id="totals-table" class="totals-table" hidden>
+        <caption class="visually-hidden">Сумма расходов по каждой категории</caption>
+        <thead>
+          <tr>
+            <th scope="col">Категория</th>
+            <th scope="col">Доля</th>
+            <th scope="col">Сумма</th>
+          </tr>
+        </thead>
+        <tbody id="totals-body"></tbody>
+        <tfoot>
+          <tr>
+            <td>Всего</td>
+            <td></td>
+            <td class="money" id="totals-all">0 ₸</td>
+          </tr>
+        </tfoot>
+      </table>
+    </section>
+
     <section class="card" aria-labelledby="list-title">
       <h2 id="list-title">Расходы</h2>
       <p id="empty-note" class="empty-note">Расходов пока нет. Добавьте первый.</p>
