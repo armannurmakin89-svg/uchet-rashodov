@@ -124,6 +124,13 @@
       li.appendChild(info);
       li.appendChild(amount);
 
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "delete";
+      del.textContent = "Удалить";
+      del.setAttribute("aria-label", "Удалить расход: " + item.category + ", " + formatMoney(item.amount) + ", " + formatDate(item.date));
+      li.appendChild(del);
+
       list.appendChild(li);
     });
     emptyNote.hidden = expenses.length > 0;
