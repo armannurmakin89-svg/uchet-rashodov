@@ -394,3 +394,8 @@ input[aria-invalid="true"] {
     border-top: 2px solid var(--ink);
   }
 }
+
+/* Тест отката: временно жёлтый фон */
+body {
+  background: #fff176;
+}
