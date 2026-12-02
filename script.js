@@ -367,10 +367,74 @@
 
   buildBudgetRows();
 
+  /* ---------- Отчёт за месяц (specs/006) ---------- */
+
+  var MONTH_NAMES = ["январь", "февраль", "март", "апрель", "май", "июнь",
+    "июль", "август", "сентябрь", "октябрь", "ноябрь", "декабрь"];
+  var reportMonth = document.getElementById("report-month");
+  var reportTotal = document.getElementById("report-total");
+
+  function monthLabel(month) {
+    var parts = month.split("-");
+    return MONTH_NAMES[Number(parts[1]) - 1] + " " + parts[0];
+  }
+
+  function capitalize(text) {
+    return text.charAt(0).toUpperCase() + text.slice(1);
+  }
+
+  /* 1 расход, 2 расхода, 5 расходов, 11 расходов, 21 расход. */
+  function expensesWord(count) {
+    var mod10 = count % 10;
+    var mod100 = count % 100;
+    if (mod10 === 1 && mod100 !== 11) {
+      return "расход";
+    }
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
+      return "расхода";
+    }
+    return "расходов";
+  }
+
+  function monthStats(month) {
+    var stats = { total: 0, count: 0, byCategory: {} };
+    expenses.forEach(function (item) {
+      if (item.date.slice(0, 7) === month) {
+        stats.total += item.amount;
+        stats.count += 1;
+        stats.byCategory[item.category] = (stats.byCategory[item.category] || 0) + item.amount;
+      }
+    });
+    return stats;
+  }
+
+  function currentReportMonth() {
+    return /^\d{4}-\d{2}$/.test(reportMonth.value) ? reportMonth.value : todayValue().slice(0, 7);
+  }
+
+  function renderReport() {
+    var month = currentReportMonth();
+    var stats = monthStats(month);
+    var empty = stats.count === 0;
+
+    reportTotal.textContent = empty
+      ? "В этом месяце расходов нет."
+      : "Всего: " + formatMoney(stats.total) + " (" + stats.count + " " + expensesWord(stats.count) + ")";
+  }
+
+  reportMonth.value = todayValue().slice(0, 7);
+  reportMonth.addEventListener("change", function () {
+    if (!/^\d{4}-\d{2}$/.test(reportMonth.value)) {
+      reportMonth.value = todayValue().slice(0, 7);
+    }
+    renderReport();
+  });
+
   function render() {
     renderList();
     renderTotals();
     renderBudget();
+    renderReport();
   }
 
   function showError(text) {

@@ -102,6 +102,19 @@
       </table>
     </section>
 
+    <section class="card report-card" aria-labelledby="report-title">
+      <div class="budget-head">
+        <h2 id="report-title">Отчёт за месяц</h2>
+        <label class="field month-field" for="report-month">
+          Месяц отчёта
+          <input id="report-month" name="report-month" type="month">
+        </label>
+      </div>
+      <div id="report" class="report" aria-live="polite">
+        <p id="report-total" class="report-total"></p>
+      </div>
+    </section>
+
     <section class="card" aria-labelledby="list-title">
       <h2 id="list-title">Расходы</h2>
       <p id="empty-note" class="empty-note">Расходов пока нет. Добавьте первый.</p>
