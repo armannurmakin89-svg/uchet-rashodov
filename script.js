@@ -375,6 +375,8 @@
   var reportTotal = document.getElementById("report-total");
   var reportTopBlock = document.getElementById("report-top-block");
   var reportTop = document.getElementById("report-top");
+  var reportCompareBlock = document.getElementById("report-compare-block");
+  var reportCompare = document.getElementById("report-compare");
 
   function monthLabel(month) {
     var parts = month.split("-");
@@ -408,6 +410,34 @@
       }
     });
     return stats;
+  }
+
+  function previousMonth(month) {
+    var parts = month.split("-");
+    var year = Number(parts[0]);
+    var m = Number(parts[1]) - 1;
+    if (m === 0) {
+      m = 12;
+      year -= 1;
+    }
+    return year + "-" + String(m).padStart(2, "0");
+  }
+
+  /* Текст сравнения или null, если в прошлом месяце расходов не было. */
+  function compareText(current, previous, prevMonth) {
+    if (previous.total === 0) {
+      return null;
+    }
+    var diff = current.total - previous.total;
+    var percent = Math.round(Math.abs(diff) / previous.total * 100);
+    var head = capitalize(monthLabel(prevMonth)) + ": " + formatMoney(previous.total) + " → ";
+    if (diff > 0) {
+      return head + "больше на " + formatMoney(diff) + " (+" + percent + "%)";
+    }
+    if (diff < 0) {
+      return head + "меньше на " + formatMoney(-diff) + " (−" + percent + "%)";
+    }
+    return head + "столько же";
   }
 
   function topCategories(stats) {
@@ -454,6 +484,11 @@
       reportTop.appendChild(li);
     });
     reportTopBlock.hidden = empty;
+
+    var prevMonth = previousMonth(month);
+    var comparison = empty ? null : compareText(stats, monthStats(prevMonth), prevMonth);
+    reportCompare.textContent = comparison || "В прошлом месяце расходов нет — сравнить не с чем.";
+    reportCompareBlock.hidden = empty;
   }
 
   reportMonth.value = todayValue().slice(0, 7);
