@@ -651,8 +651,12 @@
       return;
     }
     if (!isValidDate(dateInput.value)) {
-      dateInput.value = todayValue();
+      formError.textContent = "Укажите дату расхода.";
+      dateInput.setAttribute("aria-invalid", "true");
+      dateInput.focus();
+      return;
     }
+    dateInput.setAttribute("aria-invalid", "false");
     var category = CATEGORIES.indexOf(categorySelect.value) !== -1 ? categorySelect.value : "Другое";
     expenses.push({
       id: newId(),
@@ -669,6 +673,13 @@
     amountInput.value = "";
     noteInput.value = "";
     amountInput.focus();
+  });
+
+  dateInput.addEventListener("input", function () {
+    if (isValidDate(dateInput.value) && dateInput.getAttribute("aria-invalid") === "true") {
+      dateInput.setAttribute("aria-invalid", "false");
+      showError("");
+    }
   });
 
   amountInput.addEventListener("input", function () {
