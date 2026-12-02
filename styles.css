@@ -433,6 +433,37 @@ input[aria-invalid="true"] {
   margin: 0;
 }
 
+.report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.report-actions[hidden] {
+  display: none;
+}
+
+.copy-status {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.copy-fallback {
+  margin-top: 12px;
+}
+
+.copy-fallback textarea {
+  width: 100%;
+  padding: 8px 12px;
+  font: inherit;
+  font-weight: 400;
+  border: 1px solid #c8d0ca;
+  border-radius: 10px;
+  resize: vertical;
+}
+
 @media (max-width: 640px) {
   .report-top li span:first-child {
     min-width: 0;

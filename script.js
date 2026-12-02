@@ -377,6 +377,13 @@
   var reportTop = document.getElementById("report-top");
   var reportCompareBlock = document.getElementById("report-compare-block");
   var reportCompare = document.getElementById("report-compare");
+  var reportActions = document.getElementById("report-actions");
+  var copyReportButton = document.getElementById("copy-report");
+  var copyStatus = document.getElementById("copy-status");
+  var copyFallback = document.getElementById("copy-fallback");
+  var copyText = document.getElementById("copy-text");
+  var copyStatusTimer = null;
+  var lastReport = null;
 
   function monthLabel(month) {
     var parts = month.split("-");
@@ -489,7 +496,92 @@
     var comparison = empty ? null : compareText(stats, monthStats(prevMonth), prevMonth);
     reportCompare.textContent = comparison || "В прошлом месяце расходов нет — сравнить не с чем.";
     reportCompareBlock.hidden = empty;
+
+    reportActions.hidden = empty;
+    if (empty) {
+      copyFallback.hidden = true;
+    }
+    lastReport = empty ? null : { month: month, stats: stats, top: top, comparison: comparison };
   }
+
+  function buildReportText() {
+    if (!lastReport) {
+      return "";
+    }
+    var lines = [
+      "Отчёт за " + monthLabel(lastReport.month),
+      "Всего: " + formatMoney(lastReport.stats.total) + " (" + lastReport.stats.count + " " + expensesWord(lastReport.stats.count) + ")",
+      "Больше всего:"
+    ];
+    lastReport.top.forEach(function (item, index) {
+      lines.push((index + 1) + ". " + item.name + " — " + formatMoney(item.amount) + " (" + item.share + "%)");
+    });
+    lines.push(lastReport.comparison || "В прошлом месяце расходов нет — сравнить не с чем.");
+    return lines.join("\n");
+  }
+
+  function showCopyStatus(text) {
+    copyStatus.textContent = text;
+    if (copyStatusTimer) {
+      clearTimeout(copyStatusTimer);
+    }
+    if (text) {
+      copyStatusTimer = setTimeout(function () {
+        copyStatus.textContent = "";
+      }, 3000);
+    }
+  }
+
+  function copyWithTextarea(text) {
+    var helper = document.createElement("textarea");
+    helper.value = text;
+    helper.setAttribute("readonly", "");
+    helper.style.position = "fixed";
+    helper.style.opacity = "0";
+    document.body.appendChild(helper);
+    helper.select();
+    var ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch (error) {
+      ok = false;
+    }
+    document.body.removeChild(helper);
+    return ok;
+  }
+
+  function showCopyFallback(text) {
+    copyText.value = text;
+    copyFallback.hidden = false;
+    copyText.focus();
+    copyText.select();
+    showCopyStatus("");
+  }
+
+  copyReportButton.addEventListener("click", function () {
+    var text = buildReportText();
+    if (!text) {
+      return;
+    }
+    copyFallback.hidden = true;
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () {
+        showCopyStatus("Скопировано ✓");
+      }, function () {
+        if (copyWithTextarea(text)) {
+          showCopyStatus("Скопировано ✓");
+        } else {
+          showCopyFallback(text);
+        }
+      });
+      return;
+    }
+    if (copyWithTextarea(text)) {
+      showCopyStatus("Скопировано ✓");
+    } else {
+      showCopyFallback(text);
+    }
+  });
 
   reportMonth.value = todayValue().slice(0, 7);
   reportMonth.addEventListener("change", function () {

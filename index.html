@@ -121,6 +121,16 @@
           <p id="report-compare" class="report-compare"></p>
         </div>
       </div>
+      <div class="report-actions" id="report-actions">
+        <button type="button" id="copy-report" class="button">Скопировать отчёт</button>
+        <span id="copy-status" class="copy-status" role="status" aria-live="polite"></span>
+      </div>
+      <div id="copy-fallback" class="copy-fallback" hidden>
+        <label class="field" for="copy-text">
+          Скопируйте текст вручную (Ctrl + C)
+          <textarea id="copy-text" rows="8" readonly></textarea>
+        </label>
+      </div>
     </section>
 
     <section class="card" aria-labelledby="list-title">
