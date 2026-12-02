@@ -373,6 +373,8 @@
     "июль", "август", "сентябрь", "октябрь", "ноябрь", "декабрь"];
   var reportMonth = document.getElementById("report-month");
   var reportTotal = document.getElementById("report-total");
+  var reportTopBlock = document.getElementById("report-top-block");
+  var reportTop = document.getElementById("report-top");
 
   function monthLabel(month) {
     var parts = month.split("-");
@@ -408,6 +410,23 @@
     return stats;
   }
 
+  function topCategories(stats) {
+    return CATEGORIES.filter(function (name) {
+      return stats.byCategory[name] > 0;
+    }).sort(function (a, b) {
+      if (stats.byCategory[b] !== stats.byCategory[a]) {
+        return stats.byCategory[b] - stats.byCategory[a];
+      }
+      return CATEGORIES.indexOf(a) - CATEGORIES.indexOf(b);
+    }).slice(0, 3).map(function (name) {
+      return {
+        name: name,
+        amount: stats.byCategory[name],
+        share: Math.round(stats.byCategory[name] / stats.total * 100)
+      };
+    });
+  }
+
   function currentReportMonth() {
     return /^\d{4}-\d{2}$/.test(reportMonth.value) ? reportMonth.value : todayValue().slice(0, 7);
   }
@@ -420,6 +439,21 @@
     reportTotal.textContent = empty
       ? "В этом месяце расходов нет."
       : "Всего: " + formatMoney(stats.total) + " (" + stats.count + " " + expensesWord(stats.count) + ")";
+
+    var top = empty ? [] : topCategories(stats);
+    reportTop.innerHTML = "";
+    top.forEach(function (item) {
+      var li = document.createElement("li");
+      var name = document.createElement("span");
+      name.textContent = item.name;
+      var value = document.createElement("span");
+      value.className = "money";
+      value.textContent = formatMoney(item.amount) + " (" + item.share + "%)";
+      li.appendChild(name);
+      li.appendChild(value);
+      reportTop.appendChild(li);
+    });
+    reportTopBlock.hidden = empty;
   }
 
   reportMonth.value = todayValue().slice(0, 7);
