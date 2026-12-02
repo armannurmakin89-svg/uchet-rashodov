@@ -81,6 +81,34 @@
     }
   }
 
+  /* Доли в процентах, которые в сумме дают ровно 100%: метод наибольших остатков.
+     Остаток процента получают категории с самой большой дробной частью, при равенстве — по порядку CATEGORIES. */
+  function percentShares(sums, total) {
+    var names = CATEGORIES.filter(function (name) { return sums[name] > 0; });
+    var result = {};
+    if (!(total > 0) || names.length === 0) {
+      return result;
+    }
+    var used = 0;
+    var parts = names.map(function (name) {
+      var exact = sums[name] / total * 100;
+      var floor = Math.floor(exact);
+      used += floor;
+      result[name] = floor;
+      return { name: name, rest: exact - floor };
+    });
+    parts.sort(function (a, b) {
+      if (b.rest !== a.rest) {
+        return b.rest - a.rest;
+      }
+      return CATEGORIES.indexOf(a.name) - CATEGORIES.indexOf(b.name);
+    });
+    for (var i = 0; i < 100 - used && i < parts.length; i++) {
+      result[parts[i].name] += 1;
+    }
+    return result;
+  }
+
   function newId() {
     return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   }
@@ -153,13 +181,14 @@
       return CATEGORIES.indexOf(a) - CATEGORIES.indexOf(b);
     });
 
+    var shares = percentShares(sums, all);
     totalsBody.innerHTML = "";
     rows.forEach(function (name) {
       var tr = document.createElement("tr");
       var cat = document.createElement("td");
       cat.textContent = name;
       var share = document.createElement("td");
-      share.textContent = Math.round(sums[name] / all * 100) + "%";
+      share.textContent = shares[name] + "%";
       var sum = document.createElement("td");
       sum.className = "money";
       sum.textContent = formatMoney(sums[name]);
@@ -448,6 +477,7 @@
   }
 
   function topCategories(stats) {
+    var shares = percentShares(stats.byCategory, stats.total);
     return CATEGORIES.filter(function (name) {
       return stats.byCategory[name] > 0;
     }).sort(function (a, b) {
@@ -459,7 +489,7 @@
       return {
         name: name,
         amount: stats.byCategory[name],
-        share: Math.round(stats.byCategory[name] / stats.total * 100)
+        share: shares[name]
       };
     });
   }
