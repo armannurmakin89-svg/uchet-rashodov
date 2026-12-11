@@ -4,17 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Учёт расходов</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <main class="page">
     <header class="intro">
-      <h1>Учёт расходов</h1>
+      <h1 class="font-bold">Учёт расходов</h1>
       <p>Записывайте траты и смотрите, на что уходят деньги. Данные хранятся только в этом браузере.</p>
     </header>
 
     <section class="card" aria-labelledby="add-title">
-      <h2 id="add-title">Новый расход</h2>
+      <h2 class="font-bold" id="add-title">Новый расход</h2>
       <form id="expense-form" class="fields" novalidate>
         <label class="field" for="date">
           Дата
@@ -47,7 +48,7 @@
     </section>
 
     <section class="card" aria-labelledby="totals-title">
-      <h2 id="totals-title">Итоги по категориям за всё время</h2>
+      <h2 class="font-bold" id="totals-title">Итоги по категориям за всё время</h2>
       <p id="totals-empty" class="empty-note">Итоги появятся после первого расхода.</p>
       <table id="totals-table" class="totals-table" hidden>
         <caption class="visually-hidden">Сумма расходов по каждой категории</caption>
@@ -71,7 +72,7 @@
 
     <section class="card budget-card" aria-labelledby="budget-title">
       <div class="budget-head">
-        <h2 id="budget-title">Бюджет на месяц</h2>
+        <h2 class="font-bold" id="budget-title">Бюджет на месяц</h2>
         <label class="field month-field" for="budget-month">
           Месяц
           <input id="budget-month" name="budget-month" type="month">
@@ -104,7 +105,7 @@
 
     <section class="card report-card" aria-labelledby="report-title">
       <div class="budget-head">
-        <h2 id="report-title">Отчёт за месяц</h2>
+        <h2 class="font-bold" id="report-title">Отчёт за месяц</h2>
         <label class="field month-field" for="report-month">
           Месяц отчёта
           <input id="report-month" name="report-month" type="month">
@@ -113,11 +114,11 @@
       <div id="report" class="report" aria-live="polite">
         <p id="report-total" class="report-total"></p>
         <div id="report-top-block" class="report-block">
-          <h3 class="report-subtitle">Больше всего</h3>
-          <ol id="report-top" class="report-top"></ol>
+          <h3 class="report-subtitle font-bold">Больше всего</h3>
+          <ol id="report-top" class="report-top list-decimal"></ol>
         </div>
         <div id="report-compare-block" class="report-block">
-          <h3 class="report-subtitle">Сравнение с прошлым месяцем</h3>
+          <h3 class="report-subtitle font-bold">Сравнение с прошлым месяцем</h3>
           <p id="report-compare" class="report-compare"></p>
         </div>
       </div>
@@ -134,7 +135,7 @@
     </section>
 
     <section class="card" aria-labelledby="list-title">
-      <h2 id="list-title">Расходы</h2>
+      <h2 class="font-bold" id="list-title">Расходы</h2>
       <p id="empty-note" class="empty-note">Расходов пока нет. Добавьте первый.</p>
       <ul id="expense-list" class="expense-list"></ul>
     </section>
