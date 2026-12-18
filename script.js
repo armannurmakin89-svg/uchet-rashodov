@@ -637,43 +637,36 @@
 
   form.addEventListener("submit", function (event) {
     event.preventDefault();
-    if (!isValidDate(dateInput.value)) {
-      dateError.textContent = "Укажите дату расхода";
-      dateInput.setAttribute("aria-invalid", "true");
-      dateInput.focus();
-      return;
-    }
     var amount = parseAmount(amountInput.value);
     if (amount === null && amountInput.value.trim() === "" && Date.now() - lastAddedAt < 1000) {
       return; /* Второй щелчок двойного клика: расход уже добавлен, ошибку не показываем. */
     }
+    var hasDateError = !isValidDate(dateInput.value);
+    var amountMessage = "";
     if (amount === null) {
       var digits = amountInput.value.replace(/[\s\u00a0]/g, "");
       if (/^\d+$/.test(digits) && Number(digits) > MAX_AMOUNT) {
-        showAmountError("Слишком большая сумма: не больше 100 000 000 ₸");
-        amountInput.focus();
-        return;
+        amountMessage = "Слишком большая сумма: не больше 100 000 000 ₸";
+      } else {
+        amountMessage = "Введите сумму целым числом больше 0, например 4 500";
       }
-      showAmountError("Введите сумму целым числом больше 0, например 4 500");
-      amountInput.focus();
-      return;
     }
+    var noteMessage = "";
     if (noteInput.value !== "" && noteInput.value.trim() === "") {
-      noteError.textContent = "Комментарий не может состоять только из пробелов";
-      noteInput.setAttribute("aria-invalid", "true");
-      noteInput.focus();
+      noteMessage = "Комментарий не может состоять только из пробелов";
+    } else if (noteInput.value.length > 80) {
+      noteMessage = "Комментарий не длиннее 80 символов";
+    }
+
+    dateError.textContent = hasDateError ? "Укажите дату расхода" : "";
+    dateInput.setAttribute("aria-invalid", hasDateError ? "true" : "false");
+    showAmountError(amountMessage);
+    noteError.textContent = noteMessage;
+    noteInput.setAttribute("aria-invalid", noteMessage ? "true" : "false");
+    if (hasDateError || amountMessage || noteMessage) {
+      (hasDateError ? dateInput : amountMessage ? amountInput : noteInput).focus();
       return;
     }
-    if (noteInput.value.length > 80) {
-      noteError.textContent = "Комментарий не длиннее 80 символов";
-      noteInput.setAttribute("aria-invalid", "true");
-      noteInput.focus();
-      return;
-    }
-    dateInput.setAttribute("aria-invalid", "false");
-    dateError.textContent = "";
-    noteInput.setAttribute("aria-invalid", "false");
-    noteError.textContent = "";
     var category = CATEGORIES.indexOf(categorySelect.value) !== -1 ? categorySelect.value : "Другое";
     expenses.push({
       id: newId(),
@@ -702,6 +695,13 @@
   amountInput.addEventListener("input", function () {
     if (amountError.textContent) {
       showAmountError("");
+    }
+  });
+
+  noteInput.addEventListener("input", function () {
+    if (noteError.textContent) {
+      noteError.textContent = "";
+      noteInput.setAttribute("aria-invalid", "false");
     }
   });
 
