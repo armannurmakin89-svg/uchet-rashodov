@@ -8,7 +8,8 @@
   var categorySelect = document.getElementById("category");
   var amountInput = document.getElementById("amount");
   var noteInput = document.getElementById("note");
-  var formError = document.getElementById("form-error");
+  var dateError = document.getElementById("date-error");
+  var amountError = document.getElementById("amount-error");
   var list = document.getElementById("expense-list");
   var emptyNote = document.getElementById("empty-note");
   var totalsBody = document.getElementById("totals-body");
@@ -628,13 +629,19 @@
     renderReport();
   }
 
-  function showError(text) {
-    formError.textContent = text;
+  function showAmountError(text) {
+    amountError.textContent = text;
     amountInput.setAttribute("aria-invalid", text ? "true" : "false");
   }
 
   form.addEventListener("submit", function (event) {
     event.preventDefault();
+    if (!isValidDate(dateInput.value)) {
+      dateError.textContent = "Укажите дату расхода";
+      dateInput.setAttribute("aria-invalid", "true");
+      dateInput.focus();
+      return;
+    }
     var amount = parseAmount(amountInput.value);
     if (amount === null && amountInput.value.trim() === "" && Date.now() - lastAddedAt < 1000) {
       return; /* Второй щелчок двойного клика: расход уже добавлен, ошибку не показываем. */
@@ -642,21 +649,16 @@
     if (amount === null) {
       var digits = amountInput.value.replace(/[\s\u00a0]/g, "");
       if (/^\d+$/.test(digits) && Number(digits) > MAX_AMOUNT) {
-        showError("Слишком большая сумма: не больше 100 000 000 ₸.");
+        showAmountError("Слишком большая сумма: не больше 100 000 000 ₸.");
         amountInput.focus();
         return;
       }
-      showError("Введите сумму целым числом больше нуля, например 4 500.");
+      showAmountError("Введите сумму целым числом больше нуля, например 4 500.");
       amountInput.focus();
       return;
     }
-    if (!isValidDate(dateInput.value)) {
-      formError.textContent = "Укажите дату расхода.";
-      dateInput.setAttribute("aria-invalid", "true");
-      dateInput.focus();
-      return;
-    }
     dateInput.setAttribute("aria-invalid", "false");
+    dateError.textContent = "";
     var category = CATEGORIES.indexOf(categorySelect.value) !== -1 ? categorySelect.value : "Другое";
     expenses.push({
       id: newId(),
@@ -669,7 +671,7 @@
     saveExpenses();
     lastAddedAt = Date.now();
     render();
-    showError("");
+    showAmountError("");
     amountInput.value = "";
     noteInput.value = "";
     amountInput.focus();
@@ -677,14 +679,14 @@
 
   dateInput.addEventListener("input", function () {
     if (isValidDate(dateInput.value) && dateInput.getAttribute("aria-invalid") === "true") {
+      dateError.textContent = "";
       dateInput.setAttribute("aria-invalid", "false");
-      showError("");
     }
   });
 
   amountInput.addEventListener("input", function () {
-    if (formError.textContent) {
-      showError("");
+    if (amountError.textContent) {
+      showAmountError("");
     }
   });
 

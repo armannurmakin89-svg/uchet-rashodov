@@ -19,7 +19,8 @@
       <form id="expense-form" class="fields" novalidate>
         <label class="field" for="date">
           Дата
-          <input id="date" name="date" type="date" required>
+          <input id="date" name="date" type="date" required aria-describedby="date-error">
+          <span id="date-error" class="field-error" role="alert"></span>
         </label>
         <label class="field" for="category">
           Категория
@@ -34,15 +35,16 @@
         </label>
         <label class="field" for="amount">
           Сумма, ₸
-          <input id="amount" name="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="Например, 4 500">
+          <input id="amount" name="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="Например, 4 500" aria-describedby="amount-error">
+          <span id="amount-error" class="field-error" role="alert"></span>
         </label>
         <label class="field" for="note">
           Комментарий
-          <input id="note" name="note" type="text" autocomplete="off" maxlength="80" placeholder="Необязательно">
+          <input id="note" name="note" type="text" autocomplete="off" maxlength="80" placeholder="Необязательно" aria-describedby="note-error">
+          <span id="note-error" class="field-error" role="alert"></span>
         </label>
         <div class="form-actions">
           <button type="submit" class="button">Добавить расход</button>
-          <p id="form-error" class="form-error" role="alert"></p>
         </div>
       </form>
     </section>
