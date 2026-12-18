@@ -649,11 +649,11 @@
     if (amount === null) {
       var digits = amountInput.value.replace(/[\s\u00a0]/g, "");
       if (/^\d+$/.test(digits) && Number(digits) > MAX_AMOUNT) {
-        showAmountError("Слишком большая сумма: не больше 100 000 000 ₸.");
+        showAmountError("Слишком большая сумма: не больше 100 000 000 ₸");
         amountInput.focus();
         return;
       }
-      showAmountError("Введите сумму целым числом больше нуля, например 4 500.");
+      showAmountError("Введите сумму целым числом больше 0, например 4 500");
       amountInput.focus();
       return;
     }
