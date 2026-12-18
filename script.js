@@ -10,6 +10,7 @@
   var noteInput = document.getElementById("note");
   var dateError = document.getElementById("date-error");
   var amountError = document.getElementById("amount-error");
+  var noteError = document.getElementById("note-error");
   var list = document.getElementById("expense-list");
   var emptyNote = document.getElementById("empty-note");
   var totalsBody = document.getElementById("totals-body");
@@ -657,15 +658,29 @@
       amountInput.focus();
       return;
     }
+    if (noteInput.value !== "" && noteInput.value.trim() === "") {
+      noteError.textContent = "Комментарий не может состоять только из пробелов";
+      noteInput.setAttribute("aria-invalid", "true");
+      noteInput.focus();
+      return;
+    }
+    if (noteInput.value.length > 80) {
+      noteError.textContent = "Комментарий не длиннее 80 символов";
+      noteInput.setAttribute("aria-invalid", "true");
+      noteInput.focus();
+      return;
+    }
     dateInput.setAttribute("aria-invalid", "false");
     dateError.textContent = "";
+    noteInput.setAttribute("aria-invalid", "false");
+    noteError.textContent = "";
     var category = CATEGORIES.indexOf(categorySelect.value) !== -1 ? categorySelect.value : "Другое";
     expenses.push({
       id: newId(),
       date: dateInput.value,
       category: category,
       amount: amount,
-      note: noteInput.value.trim().slice(0, 80),
+      note: noteInput.value.trim(),
       createdAt: Date.now()
     });
     saveExpenses();
