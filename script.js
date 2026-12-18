@@ -641,7 +641,13 @@
     if (amount === null && amountInput.value.trim() === "" && Date.now() - lastAddedAt < 1000) {
       return; /* Второй щелчок двойного клика: расход уже добавлен, ошибку не показываем. */
     }
-    var hasDateError = !isValidDate(dateInput.value);
+    var dateMessage = "";
+    if (!isValidDate(dateInput.value)) {
+      dateMessage = "Укажите дату расхода";
+    } else if (dateInput.value > todayValue()) {
+      dateMessage = "Дата не может быть в будущем";
+    }
+    var hasDateError = dateMessage !== "";
     var amountMessage = "";
     if (amount === null) {
       var digits = amountInput.value.replace(/[\s\u00a0]/g, "");
@@ -658,7 +664,7 @@
       noteMessage = "Комментарий не длиннее 80 символов";
     }
 
-    dateError.textContent = hasDateError ? "Укажите дату расхода" : "";
+    dateError.textContent = dateMessage;
     dateInput.setAttribute("aria-invalid", hasDateError ? "true" : "false");
     showAmountError(amountMessage);
     noteError.textContent = noteMessage;
@@ -686,7 +692,7 @@
   });
 
   dateInput.addEventListener("input", function () {
-    if (isValidDate(dateInput.value) && dateInput.getAttribute("aria-invalid") === "true") {
+    if (isValidDate(dateInput.value) && dateInput.value <= todayValue() && dateInput.getAttribute("aria-invalid") === "true") {
       dateError.textContent = "";
       dateInput.setAttribute("aria-invalid", "false");
     }
